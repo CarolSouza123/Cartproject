@@ -34,6 +34,7 @@ function mount(container,initialData,options){
   var data=Object.assign({},initialData||{});
   var base=options.base||'./';
   var opened=false,opening=false,playing=false,melodyTimer=null,melodyStart=0,melodyElapsed=0,audioCtx=null,oscillators=[];
+  var chunkState='idle',chunkPromise=null,chunkObjectUrl='',chunkKey='',chunkDone=0,chunkTotal=0,pendingPlay=false,loadToken=0;
   container.innerHTML=
   '<section class="card-stage" aria-label="Cartão interativo de presente musical">'+
     '<div class="stage-top"><div class="stage-title"></div><div class="stage-subtitle"></div></div>'+
@@ -46,6 +47,7 @@ function mount(container,initialData,options){
     '<article class="big-card" aria-live="polite"><span class="music-badge">🎵 Seu presente é uma música especial</span><h2></h2><div class="dedication"></div><div class="from"></div>'+
       '<div class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'+
       '<div class="lyrics"></div>'+
+      '<div class="audio-status" role="status" hidden></div>'+
       '<div class="card-actions"><button class="btn play-btn" type="button">⏸ Pausar a música</button><button class="btn secondary replay-btn" type="button">↻ Abrir de novo</button></div>'+
     '</article><audio preload="metadata"></audio></section>';
   var stage=container.querySelector('.card-stage');
@@ -54,10 +56,84 @@ function mount(container,initialData,options){
   var playBtn=container.querySelector('.play-btn');
   var replayBtn=container.querySelector('.replay-btn');
 
-  function audioSrc(){
+  function directSrc(){
     if(data.audioUrl)return data.audioUrl;
     if(data.audio)return base+'audios/'+data.audio;
     return '';
+  }
+  function chunkPaths(){
+    if(!Array.isArray(data.audioChunks))return [];
+    return data.audioChunks.filter(function(p){return typeof p==='string'&&p.trim();}).map(function(p){return p.trim();});
+  }
+  function hasChunks(){return !directSrc()&&chunkPaths().length>0;}
+  function hasAudio(){return !!directSrc()||chunkPaths().length>0;}
+  function chunkUrl(path){
+    if(/^(https?:|blob:|data:)/i.test(path)||path.charAt(0)==='/')return path;
+    return base+path.replace(/^\.\//,'');
+  }
+  function updateAudioUI(){
+    var status=container.querySelector('.audio-status');
+    if(chunkState==='loading'){
+      var pct=chunkTotal?Math.round(chunkDone/chunkTotal*100):0;
+      status.textContent='🎵 Carregando a música… '+pct+'%';
+      status.hidden=false;
+    }else if(chunkState==='error'){
+      status.textContent='Não consegui carregar a música agora. Toque em Tocar para tentar de novo.';
+      status.hidden=false;
+    }else{
+      status.textContent='';
+      status.hidden=true;
+    }
+    if(playing)playBtn.textContent='⏸ Pausar a música';
+    else if(chunkState==='loading'&&pendingPlay)playBtn.textContent='⏳ Carregando a música…';
+    else playBtn.textContent='▶ Tocar a música';
+  }
+  function decodeBase64(text){
+    var clean=String(text||'').replace(/^data:[^,]*,/,'').replace(/\s+/g,'');
+    if(!clean)throw new Error('empty audio');
+    var binary=atob(clean);
+    var bytes=new Uint8Array(binary.length);
+    for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    return bytes;
+  }
+  function ensureChunkLoad(){
+    if(chunkState==='ready')return Promise.resolve(chunkObjectUrl);
+    if(chunkState==='loading'&&chunkPromise)return chunkPromise;
+    var paths=chunkPaths();
+    if(!paths.length)return Promise.reject(new Error('no chunks'));
+    var token=++loadToken;
+    chunkState='loading';chunkDone=0;chunkTotal=paths.length;
+    updateAudioUI();
+    chunkPromise=Promise.all(paths.map(function(path){
+      return fetch(chunkUrl(path),{cache:'no-cache'}).then(function(response){
+        if(!response.ok)throw new Error('chunk '+response.status);
+        return response.text();
+      }).then(function(text){
+        if(token===loadToken){chunkDone++;updateAudioUI();}
+        return text;
+      });
+    })).then(function(parts){
+      if(token!==loadToken)throw new Error('stale');
+      var type=(typeof data.audioType==='string'&&data.audioType.indexOf('/')>0)?data.audioType:'audio/mpeg';
+      var blob=new Blob([decodeBase64(parts.join(''))],{type:type});
+      if(chunkObjectUrl)URL.revokeObjectURL(chunkObjectUrl);
+      chunkObjectUrl=URL.createObjectURL(blob);
+      audio.src=chunkObjectUrl;
+      chunkState='ready';chunkPromise=null;
+      updateAudioUI();
+      return chunkObjectUrl;
+    }).catch(function(error){
+      if(token!==loadToken)throw error;
+      chunkState='error';chunkPromise=null;pendingPlay=false;
+      setPlaying(false);updateAudioUI();
+      throw error;
+    });
+    return chunkPromise;
+  }
+  function resetChunks(){
+    loadToken++;
+    chunkState='idle';chunkPromise=null;chunkDone=0;chunkTotal=0;pendingPlay=false;
+    if(chunkObjectUrl){URL.revokeObjectURL(chunkObjectUrl);chunkObjectUrl='';}
   }
   function setOptionalText(selector,value){
     var element=container.querySelector(selector);
@@ -77,13 +153,31 @@ function mount(container,initialData,options){
     var lyricsEl=container.querySelector('.lyrics');
     lyricsEl.innerHTML=lines.map(function(line){return '<p>'+esc(line)+'</p>';}).join('');
     lyricsEl.hidden=!lines.length;
-    var src=audioSrc();
-    if(src&&audio.getAttribute('src')!==src)audio.src=src;
-    if(!src)audio.removeAttribute('src');
+    var src=directSrc();
+    var paths=chunkPaths();
+    var key=paths.join('|')+'#'+(data.audioType||'');
+    if(src){
+      if(chunkKey)resetChunks();
+      chunkKey='';
+      if(audio.getAttribute('src')!==src)audio.src=src;
+      updateAudioUI();
+    }else if(paths.length){
+      if(key!==chunkKey){
+        resetChunks();
+        chunkKey=key;
+        audio.removeAttribute('src');
+        ensureChunkLoad().catch(function(){});
+      }else updateAudioUI();
+    }else{
+      if(chunkKey)resetChunks();
+      chunkKey='';
+      audio.removeAttribute('src');
+      updateAudioUI();
+    }
   }
   function setPlaying(value){
     playing=value;stage.classList.toggle('playing',value);
-    playBtn.textContent=value?'⏸ Pausar a música':'▶ Tocar a música';
+    updateAudioUI();
   }
   function highlight(progress){
     var lines=container.querySelectorAll('.lyrics p');if(!lines.length)return;
@@ -127,17 +221,37 @@ function mount(container,initialData,options){
       if(melodyElapsed>=duration){stopMelody();melodyElapsed=0;setPlaying(false);highlight(1);}
     },200);
   }
+  function playAudio(){
+    var result=audio.play();
+    if(result&&result.catch)result.catch(function(){pendingPlay=false;setPlaying(false);updateAudioUI();});
+  }
   function play(){
-    if(audioSrc()){
-      audio.play().then(function(){setPlaying(true);}).catch(function(){setPlaying(false);});
+    if(directSrc()||chunkState==='ready'){
+      pendingPlay=false;
+      playAudio();
+    }else if(hasChunks()){
+      pendingPlay=true;
+      updateAudioUI();
+      ensureChunkLoad().then(function(){
+        if(pendingPlay&&opened){pendingPlay=false;playAudio();}
+        else updateAudioUI();
+      }).catch(function(){});
     }else playMelody();
   }
   function pause(){
-    if(audioSrc())audio.pause();else{stopMelody();}
+    pendingPlay=false;
+    if(hasAudio())audio.pause();else{stopMelody();}
     setPlaying(false);
   }
   audio.addEventListener('timeupdate',function(){if(audio.duration)highlight(audio.currentTime/audio.duration);});
-  audio.addEventListener('ended',function(){setPlaying(false);highlight(1);});
+  audio.addEventListener('ended',function(){pendingPlay=false;setPlaying(false);highlight(1);});
+  audio.addEventListener('error',function(){
+    if(!audio.getAttribute('src'))return;
+    pendingPlay=false;setPlaying(false);
+    if(hasChunks()&&chunkState==='ready'){
+      chunkState='error';updateAudioUI();
+    }
+  });
   audio.addEventListener('pause',function(){if(opened)setPlaying(false);});
   audio.addEventListener('play',function(){setPlaying(true);});
   giftBtn.addEventListener('click',function(){
@@ -148,16 +262,16 @@ function mount(container,initialData,options){
       setTimeout(play,reduced?50:450);
     },reduced?150:2850);
   });
-  playBtn.addEventListener('click',function(){playing?pause():play();});
+  playBtn.addEventListener('click',function(){(playing||pendingPlay)?pause():play();});
   replayBtn.addEventListener('click',function(){
-    pause();if(audioSrc())audio.currentTime=0;melodyElapsed=0;highlight(0);
+    pause();if(directSrc()||chunkState==='ready'){try{audio.currentTime=0;}catch(e){}}melodyElapsed=0;highlight(0);
     opened=false;opening=false;stage.classList.remove('open','opening');
   });
   render();highlight(0);
   return {
     setData:function(next){data=Object.assign({},data,next||{});render();},
     getData:function(){return Object.assign({},data);},
-    destroy:function(){pause();stopMelody();}
+    destroy:function(){pause();stopMelody();resetChunks();chunkKey='';}
   };
 }
 window.CardGift={mount:mount,generateCode:generateCode,validCode:validCode,themeFor:themeFor,recipientText:recipientText};

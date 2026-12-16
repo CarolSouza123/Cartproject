@@ -30,9 +30,9 @@ function setStatus(message,ok){
   var el=$('status');el.textContent=message;el.className='status '+(ok?'ok':'erro');
 }
 var preview=window.CardGift.mount($('preview'),{
-  type:'familia',recipient:'Exemplo',sender:'Carol',occasion:'Natal em família',
-  dedication:'Uma mensagem especial feita para você.',title:'Presente de Natal',
-  lyrics:'Hoje a casa se enche de luz\nE o coração fica em paz\nFeliz Natal, família querida\nQue o amor permaneça aqui',audio:null,melody:true
+  type:'familia',recipient:'Almeida',sender:'Mariana',occasion:'Natal em família',
+  dedication:'Que esta música guarde a alegria de estarmos juntos e todo o carinho que nos une. Feliz Natal!',title:'Nosso Natal em Família',
+  lyrics:'Hoje a casa se enche de luz\nE a família Almeida vem celebrar\nCada abraço renova a esperança\nE faz o coração se alegrar\nFeliz Natal, família querida\nQue Deus abençoe o nosso lar\nQue o amor permaneça entre nós\nHoje e em todo lugar',audio:null,melody:true
 },{base:'../'});
 function refresh(){
   $('code').value=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
@@ -43,7 +43,6 @@ function validate(requireAudio){
   var d=data();
   if(!window.CardGift.validCode(d.code)){setStatus('O código precisa ter 4 números e 2 letras, em qualquer ordem.',false);return false;}
   if(!d.recipient){setStatus('Preencha o nome de quem recebe.',false);return false;}
-  if(!d.title){setStatus('Preencha o título da música.',false);return false;}
   if(!d.lyrics){setStatus('Cole a letra da música, uma frase por linha.',false);return false;}
   if(requireAudio&&!audioFile){setStatus('Escolha o arquivo MP3 da música primeiro.',false);return false;}
   return true;
@@ -72,9 +71,9 @@ async function packageFiles(){
 }
 $('base-url').value=defaultBase();
 $('code').value=window.CardGift.generateCode();
-$('recipient').value='Exemplo';$('sender').value='Carol';$('occasion').value='Natal em família';
-$('dedication').value='Uma mensagem especial feita para você.';$('title').value='Presente de Natal';
-$('lyrics').value='Hoje a casa se enche de luz\nE o coração fica em paz\nFeliz Natal, família querida\nQue o amor permaneça aqui';
+$('recipient').value='Almeida';$('sender').value='Mariana';$('occasion').value='Natal em família';
+$('dedication').value='Que esta música guarde a alegria de estarmos juntos e todo o carinho que nos une. Feliz Natal!';$('title').value='Nosso Natal em Família';
+$('lyrics').value='Hoje a casa se enche de luz\nE a família Almeida vem celebrar\nCada abraço renova a esperança\nE faz o coração se alegrar\nFeliz Natal, família querida\nQue Deus abençoe o nosso lar\nQue o amor permaneça entre nós\nHoje e em todo lugar';
 document.querySelector('input[name="type"][value="familia"]').checked=true;
 fields.concat(['code','base-url']).forEach(function(id){$(id).addEventListener('input',refresh);});
 document.querySelectorAll('input[name="type"]').forEach(function(el){el.addEventListener('change',refresh);});

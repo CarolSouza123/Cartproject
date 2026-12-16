@@ -58,14 +58,20 @@ function mount(container,initialData,options){
     if(data.audio)return base+'audios/'+data.audio;
     return '';
   }
+  function setOptionalText(selector,value){
+    var element=container.querySelector(selector);
+    var text=String(value==null?'':value).trim();
+    element.textContent=text;
+    element.hidden=!text;
+  }
   function render(){
     stage.dataset.theme=themeFor(data);
     container.querySelector('.stage-title').textContent=recipientText(data);
     container.querySelector('.stage-subtitle').textContent=data.occasion||'Um presente feito com carinho';
-    container.querySelector('.mini-title').textContent=data.title||'Feita para você';
-    container.querySelector('.big-card h2').textContent=data.title||'Uma música para você';
-    container.querySelector('.dedication').textContent=data.dedication||'Uma mensagem especial feita para você.';
-    container.querySelector('.from').textContent=data.sender?('Com carinho, '+data.sender):'';
+    setOptionalText('.mini-title',data.title);
+    setOptionalText('.big-card h2',data.title);
+    setOptionalText('.dedication',data.dedication);
+    setOptionalText('.from',data.sender?('Com carinho, '+String(data.sender).trim()):'');
     var lines=lyricLines(data);
     container.querySelector('.lyrics').innerHTML=lines.length?lines.map(function(line){return '<p>'+esc(line)+'</p>';}).join(''):'<p>♪ ♫ ♪</p>';
     var src=audioSrc();

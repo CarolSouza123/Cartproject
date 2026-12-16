@@ -135,7 +135,7 @@
           <label><input type="radio" name="tipo" value="pessoa"><span>Uma pessoa</span></label>
           <label><input type="radio" name="tipo" value="casal"><span>Um casal</span></label>
           <label><input type="radio" name="tipo" value="familia" checked><span>Uma família</span></label>
-          <label><input type="radio" name="tipo" value="turma"><span>Uma turma</span></label>
+          <label><input type="radio" name="tipo" value="grupo"><span>Uma grupo</span></label>
         </div>
 
         <label class="field" for="recebe">Nome de quem recebe</label>
@@ -389,7 +389,7 @@ function cardMain(){
   var OCASIOES = {natal:"de Natal",aniversario:"de aniversário",maes:"do Dia das Mães",
     pais:"do Dia dos Pais",casal:"de amor",agradecimento:"de agradecimento",outro:"especial"};
   var SAUDACOES = {pessoa:"Uma música feita para você",casal:"Uma música feita para vocês dois",
-    familia:"Uma música feita para toda a família",turma:"Uma música feita para toda a turma"};
+    familia:"Uma música feita para toda a família",grupo:"Uma música feita para toda a grupo"};
 
   /* brilhinhos de fundo */
   var spark = document.getElementById("sparkles");
@@ -690,7 +690,7 @@ var PLACEHOLDERS = {
   pessoa: "Exemplo: Maria",
   casal: "Exemplo: Maria e João",
   familia: "Exemplo: Família Silva",
-  turma: "Exemplo: Turma do 5º ano B"
+  grupo: "Exemplo: Grupo do 5º ano B"
 };
 
 function collect(audioSrc){

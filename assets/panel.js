@@ -58,7 +58,7 @@ function routeHtml(code){
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+
   '<title>Presente Musical</title>\n<link rel="stylesheet" href="../../assets/styles.css">\n'+
   '<script>window.CARD_BASE=\'../../\';window.CARD_CODE=\''+code+'\';<\/script>\n</head>\n<body>\n'+
-  '<main class="narrow"><div id="card-root"><div class="panel center"><h2>Preparando seu presente…</h2><p class="lead">Só um instante.</p></div></div></main>\n'+
+  '<main class="narrow card-page"><div id="card-root"><div class="panel center"><h2>Preparando seu presente…</h2><p class="lead">Só um instante.</p></div></div></main>\n'+
   '<script src="../../assets/card.js"><\/script>\n<script src="../../assets/card-page.js"><\/script>\n</body>\n</html>\n';
 }
 async function packageFiles(){

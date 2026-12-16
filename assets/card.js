@@ -35,14 +35,14 @@ function mount(container,initialData,options){
   var opened=false,opening=false,playing=false,melodyTimer=null,melodyStart=0,melodyElapsed=0,audioCtx=null,oscillators=[];
   container.innerHTML=
   '<section class="card-stage" aria-label="Cartão interativo de presente musical">'+
-    '<div class="stage-top"><span class="badge">🎵 É uma música</span><div class="stage-title"></div><div class="stage-subtitle"></div></div>'+
+    '<div class="stage-top"><span class="badge">🎵 Seu presente é uma música especial</span><div class="stage-title"></div><div class="stage-subtitle"></div></div>'+
     '<div class="gift-scene"><button class="gift-button" type="button" aria-label="Abrir a caixa de presente">'+
-      '<span class="gift-glow"></span><span class="mini-card"><span class="note">🎵</span><strong>É uma música</strong><span class="mini-title"></span></span>'+
+      '<span class="gift-glow"></span><span class="mini-card"><span class="note">🎵</span><strong>Seu presente é uma música especial</strong><span class="mini-title"></span></span>'+
       '<span class="bow"></span><span class="gift-lid"></span><span class="gift-body"></span>'+
       '<span class="notes" aria-hidden="true"><i style="--x:-130px;--r:-18deg">♪</i><i style="--x:-55px;--r:12deg">♫</i><i style="--x:15px;--r:-8deg">♪</i><i style="--x:85px;--r:18deg">♬</i><i style="--x:145px;--r:-14deg">♪</i></span>'+
       '<span class="tap-text">Toque para abrir o presente</span>'+
     '</button></div>'+
-    '<article class="big-card" aria-live="polite"><span class="music-badge">🎵 Música personalizada</span><h2></h2><div class="dedication"></div><div class="from"></div>'+
+    '<article class="big-card" aria-live="polite"><span class="music-badge">🎵 Seu presente é uma música especial</span><h2></h2><div class="dedication"></div><div class="from"></div>'+
       '<div class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'+
       '<div class="lyrics"></div>'+
       '<div class="card-actions"><button class="btn play-btn" type="button">⏸ Pausar a música</button><button class="btn secondary replay-btn" type="button">↻ Abrir de novo</button></div>'+

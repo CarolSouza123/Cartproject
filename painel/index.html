@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel do cartão interativo</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main class="wrap">
+  <span class="badge">🎁 Painel de criação</span>
+  <h1>Criar cartão interativo</h1>
+  <p class="lead">Preencha os dados, confira a prévia e baixe o pacote pronto para subir no repositório. O link final usa um código com 4 números e 2 letras, sem nome da pessoa no endereço.</p>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="dados-title">
+      <h2 id="dados-title">Dados do presente</h2>
+      <form id="card-form">
+        <label for="base-url">Endereço padrão do site</label>
+        <input id="base-url" type="url" autocomplete="off">
+        <p class="small">Exemplo: https://carolsouza123.github.io/Cartproject/</p>
+
+        <label for="code">Código do cartão</label>
+        <div class="code-box">
+          <input id="code" maxlength="6" autocomplete="off" aria-describedby="code-help">
+          <button class="btn secondary" id="new-code" type="button">Gerar outro código</button>
+        </div>
+        <p class="small" id="code-help">São 4 números e 2 letras, em qualquer ordem.</p>
+
+        <label>Para quem é a homenagem?</label>
+        <div class="types" role="radiogroup" aria-label="Tipo de homenagem">
+          <label><input type="radio" name="type" value="pessoa" checked><span>Pessoa</span></label>
+          <label><input type="radio" name="type" value="casal"><span>Casal</span></label>
+          <label><input type="radio" name="type" value="familia"><span>Família</span></label>
+          <label><input type="radio" name="type" value="grupo"><span>Grupo</span></label>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label for="recipient">Nome de quem recebe</label>
+            <input id="recipient" autocomplete="off" placeholder="Exemplo: Simone">
+          </div>
+          <div>
+            <label for="sender">Quem está oferecendo</label>
+            <input id="sender" autocomplete="off" placeholder="Exemplo: Toninho">
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label for="occasion">Ocasião</label>
+            <input id="occasion" autocomplete="off" placeholder="Exemplo: Natal em família">
+          </div>
+          <div>
+            <label for="title">Título da música</label>
+            <input id="title" autocomplete="off" placeholder="Exemplo: Presente de Natal">
+          </div>
+        </div>
+
+        <label for="dedication">Dedicatória do cartão</label>
+        <textarea id="dedication" placeholder="Uma mensagem especial feita para você."></textarea>
+
+        <label for="lyrics">Letra da música</label>
+        <textarea id="lyrics" placeholder="Uma frase por linha.&#10;A letra acende frase por frase."></textarea>
+        <p class="small">Coloque uma frase por linha para acompanhar melhor.</p>
+
+        <label for="audio">Arquivo da música em MP3</label>
+        <div class="filebox">
+          <input id="audio" type="file" accept="audio/mpeg,audio/mp3,.mp3">
+          <div class="small" id="audio-name">Nenhum arquivo escolhido. Sem MP3, a prévia usa uma melodia de caixinha de música.</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="download-package" type="button">Baixar pacote pronto</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="download-json" type="button">Baixar só o JSON</button>
+          <button class="btn secondary" id="download-route" type="button">Baixar só a página do código</button>
+          <button class="btn secondary" id="download-audio" type="button">Baixar só o MP3 renomeado</button>
+        </div>
+        <p class="status" id="status" role="status"></p>
+      </form>
+
+      <h3 style="margin-top:30px">Link final do presente</h3>
+      <a class="link-final" id="final-link" href="#" target="_blank" rel="noopener"></a>
+      <div class="btn-row"><button class="btn secondary" id="copy-link" type="button">Copiar o link</button></div>
+
+      <h3 style="margin-top:30px">Como publicar</h3>
+      <ol>
+        <li>Baixe o pacote pronto.</li>
+        <li>Descompacte na raiz do repositório <code>Cartproject</code>.</li>
+        <li>Confira se entraram <code>cards/CODIGO.json</code>, <code>c/CODIGO/index.html</code> e, quando houver música, <code>audios/CODIGO.mp3</code>.</li>
+        <li>Suba os arquivos no GitHub e espere o GitHub Pages atualizar.</li>
+        <li>Envie só o link final para a cliente.</li>
+      </ol>
+      <p class="small"><strong>Atenção:</strong> este painel é uma página estática e não tem senha. Não divulgue o endereço do painel. Quem tiver o link de um cartão consegue abrir aquele presente.</p>
+    </section>
+
+    <section class="sticky" aria-labelledby="preview-title">
+      <h2 id="preview-title">Prévia</h2>
+      <p class="lead">Toque na caixinha para testar a abertura.</p>
+      <div id="preview"></div>
+    </section>
+  </div>
+</main>
+<script src="../assets/card.js"></script>
+<script src="../assets/zip.js"></script>
+<script src="../assets/panel.js"></script>
+</body>
+</html>

@@ -30,14 +30,17 @@ function setStatus(message,ok){
   var el=$('status');el.textContent=message;el.className='status '+(ok?'ok':'erro');
 }
 var preview=window.CardGift.mount($('preview'),{
-  type:'familia',recipient:'Almeida',sender:'Mariana',occasion:'Natal em família',
-  dedication:'Que esta música guarde a alegria de estarmos juntos e todo o carinho que nos une. Feliz Natal!',title:'Nosso Natal em Família',
-  lyrics:'Hoje a casa se enche de luz\nE a família Almeida vem celebrar\nCada abraço renova a esperança\nE faz o coração se alegrar\nFeliz Natal, família querida\nQue Deus abençoe o nosso lar\nQue o amor permaneça entre nós\nHoje e em todo lugar',audio:null,melody:true
+  type:'pessoa',recipient:'',sender:'',occasion:'',dedication:'',title:'',lyrics:'',audio:null,melody:true
 },{base:'../'});
 function refresh(){
   $('code').value=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   preview.setData(data());
-  var link=finalLink();$('final-link').textContent=link;$('final-link').href=link;
+  if($('code').value){
+    var link=finalLink();$('final-link').textContent=link;$('final-link').href=link;
+  }else{
+    $('final-link').textContent='O link final aparece depois de gerar o código.';
+    $('final-link').href='#';
+  }
 }
 function validate(requireAudio){
   var d=data();
@@ -69,12 +72,7 @@ async function packageFiles(){
   if(audioFile)files.push({name:'audios/'+d.code+'.mp3',data:new Uint8Array(await audioFile.arrayBuffer())});
   return files;
 }
-$('base-url').value=defaultBase();
-$('code').value=window.CardGift.generateCode();
-$('recipient').value='Almeida';$('sender').value='Mariana';$('occasion').value='Natal em família';
-$('dedication').value='Que esta música guarde a alegria de estarmos juntos e todo o carinho que nos une. Feliz Natal!';$('title').value='Nosso Natal em Família';
-$('lyrics').value='Hoje a casa se enche de luz\nE a família Almeida vem celebrar\nCada abraço renova a esperança\nE faz o coração se alegrar\nFeliz Natal, família querida\nQue Deus abençoe o nosso lar\nQue o amor permaneça entre nós\nHoje e em todo lugar';
-document.querySelector('input[name="type"][value="familia"]').checked=true;
+$('base-url').placeholder=defaultBase();
 fields.concat(['code','base-url']).forEach(function(id){$(id).addEventListener('input',refresh);});
 document.querySelectorAll('input[name="type"]').forEach(function(el){el.addEventListener('change',refresh);});
 $('new-code').addEventListener('click',function(){$('code').value=window.CardGift.generateCode();refresh();setStatus('Código novo gerado.',true);});
@@ -107,6 +105,7 @@ $('download-audio').addEventListener('click',function(){
   setStatus('MP3 renomeado baixado. Ele vai em audios/'+data().code+'.mp3.',true);
 });
 $('copy-link').addEventListener('click',async function(){
+  if(!$('code').value.trim()){setStatus('Gere o código do cartão primeiro.',false);return;}
   try{await navigator.clipboard.writeText(finalLink());setStatus('Link copiado.',true);}
   catch(error){setStatus('Não consegui copiar sozinho. Toque e segure no link para copiar.',false);}
 });

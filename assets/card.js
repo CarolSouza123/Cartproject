@@ -21,7 +21,8 @@ function themeFor(data){
   return ({pessoa:'casal',casal:'casal',familia:'familia',grupo:'grupo'})[data&&data.type]||'natal';
 }
 function recipientText(data){
-  var name=(data.recipient||'você').trim();
+  var name=String(data.recipient||'').trim();
+  if(!name)return '';
   if(data.type==='familia')return 'Para a família '+name;
   if(data.type==='grupo')return 'Para o grupo '+name;
   if(data.type==='casal')return 'Para '+name;
@@ -66,14 +67,16 @@ function mount(container,initialData,options){
   }
   function render(){
     stage.dataset.theme=themeFor(data);
-    container.querySelector('.stage-title').textContent=recipientText(data);
-    container.querySelector('.stage-subtitle').textContent=data.occasion||'Um presente feito com carinho';
+    setOptionalText('.stage-title',recipientText(data));
+    setOptionalText('.stage-subtitle',data.occasion);
     setOptionalText('.mini-title',data.title);
     setOptionalText('.big-card h2',data.title);
     setOptionalText('.dedication',data.dedication);
     setOptionalText('.from',data.sender?('Com carinho, '+String(data.sender).trim()):'');
     var lines=lyricLines(data);
-    container.querySelector('.lyrics').innerHTML=lines.length?lines.map(function(line){return '<p>'+esc(line)+'</p>';}).join(''):'<p>♪ ♫ ♪</p>';
+    var lyricsEl=container.querySelector('.lyrics');
+    lyricsEl.innerHTML=lines.map(function(line){return '<p>'+esc(line)+'</p>';}).join('');
+    lyricsEl.hidden=!lines.length;
     var src=audioSrc();
     if(src&&audio.getAttribute('src')!==src)audio.src=src;
     if(!src)audio.removeAttribute('src');
